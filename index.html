@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brand Vanilla ✨</title>
+    <style>
+        :root { --main-color: #d2b48c; --accent-color: #faf6f0; --btn-color: #8b4513; --whatsapp: #25d366; }
+        body { font-family: sans-serif; background-color: var(--accent-color); margin: 0; padding-bottom: 80px; }
+        header { background: var(--main-color); color: white; text-align: center; padding: 20px; }
+        .logo-container { display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .brand-logo { width: 100px; height: 100px; object-fit: contain; border-radius: 50%; }
+        section { padding: 20px; max-width: 1000px; margin: auto; }
+        h2 { text-align: center; color: var(--btn-color); margin: 30px 0 15px 0; }
+        .search-container { text-align: center; margin: 20px auto; max-width: 500px; padding: 0 10px; }
+        .search-input { width: 100%; padding: 12px 20px; border: 2px solid var(--main-color); border-radius: 25px; font-size: 16px; outline: none; box-sizing: border-box; }
+        .search-input:focus { border-color: var(--btn-color); box-shadow: 0 0 5px rgba(139, 69, 19, 0.3); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 15px; border-radius: 15px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; flex-direction: column; justify-content: space-between; }
+        .card img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; }
+        .controls { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 15px 0; }
+        button { cursor: pointer; border: none; padding: 8px 15px; border-radius: 5px; }
+        .add-cart { background: var(--btn-color); color: white; width: 100%; padding: 10px; font-weight: bold; border-radius: 8px; }
+        #cart-float { position: fixed; bottom: 20px; right: 20px; background: var(--btn-color); color: white; padding: 15px 25px; border-radius: 50px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); font-weight: bold; z-index: 99; }
+        #cart-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; }
+        .modal-content { background: white; width: 90%; max-width: 500px; margin: 30px auto; padding: 20px; border-radius: 10px; max-height: 85vh; overflow-y: auto; }
+        .no-results { text-align: center; font-weight: bold; color: #888; width: 100%; grid-column: 1 / -1; padding: 20px; }
+        
+        /* تنسيق نموذج البيانات */
+        .form-group { margin-top: 15px; text-align: right; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; color: var(--btn-color); font-size: 14px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 14px; outline: none; }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--btn-color); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <img src="logo.png" alt="Brand Logo" class="brand-logo" onerror="this.src='https://via.placeholder.com/100?text=Logo'">
+            <h1>Brand Vanilla 🍨</h1>
+        </div>
+        <p>هدايا مصنوعة بحب</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 ابحث باسم البوكس أو أي مكون..." onkeyup="filterItems()">
+    </div>
+
+    <section>
+        <h2>المنتجات Individual Products</h2>
+        <div class="grid" id="product-list"></div>
+    </section>
+
+    <section>
+        <h2>بوكسات جاهزة 🎁</h2>
+        <div class="grid" id="box-list"></div>
+    </section>
+
+    <div id="cart-float" onclick="toggleCart()">🛒 السلة (<span id="cart-count">0</span>)</div>
+
+    <div id="cart-modal">
+        <div class="modal-content">
+            <h3>سلة الطلبات</h3>
+            <div id="cart-items"></div>
+            <hr>
+            <p style="font-weight: bold; font-size:18px;">الإجمالي: <span id="total-price">0</span> ج.م</p>
+
+            <!-- نموذج بيانات العميل -->
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                <h4 style="margin: 0 0 10px 0; color: var(--btn-color);">بيانات الشحن والتوصيل 🚚</h4>
+                <div class="form-group">
+                    <label>الاسم بالكامل *</label>
+                    <input type="text" id="clientName" placeholder="أدخل اسمك الكريم">
+                </div>
+                <div class="form-group">
+                    <label>رقم التواصل (واتساب / فون) *</label>
+                    <input type="tel" id="clientPhone" placeholder="01xxxxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label>المحافظة *</label>
+                    <input type="text" id="clientCity" placeholder="مثال: الجيزة / القاهرة">
+                </div>
+                <div class="form-group">
+                    <label>العنوان بالتفصيل *</label>
+                    <textarea id="clientAddress" rows="2" placeholder="اسم الشارع، رقم العمارة، علامة مميزة"></textarea>
+                </div>
+            </div>
+
+            <button onclick="sendToWhatsApp()" style="background:var(--whatsapp); color:white; width:100%; padding:12px; font-weight:bold; font-size:16px; margin-top:15px; border-radius:8px;">إتمام الطلب عبر واتساب 📲</button>
+            <button onclick="toggleCart()" style="background:#ccc; width:100%; margin-top:10px; padding:8px; border-radius:8px;">إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "بوتيل حراري كل الاشكال المتاحه 500مل", price: 260, img: "mug1.jpg" },
+            { id: 2, name: "اي ديزاين نفس السعر", price: 150, img: "mug2.jpg" },
+            { id: 3, name: "مج ايس كوفي فراولة", price: 150, img: "mug3.jpg" },
+            { id: 4, name: "مج ايس كوفي فيونكات", price: 150, img: "mug4.jpg" },
+            { id: 5, name: "مج ايس كوفي ورد", price: 150, img: "mug5.jpg" },
+            { id: 6, name: "مج ايس كوفي فيونكات 2عدد بخصم 25ج", price: 275, img: "mug6.jpg" },
+            { id: 7, name: "مج ايس كوفي بنت", price: 150, img: "mug7.jpg" },
+            { id: 8, name: "مج ايس كوفي فراشه", price: 150, img: "mug8.jpg" }
+        ];
+
+        const boxes = [
+            { id: 101, name: "بوكس فيونكات 💗", price: 500, img: "box1.jpg", details: "مج أيس كوفي كبير + مج أيس كوفي وسط فيونكة + قالب ثلج + توك 💗" },
+            { id: 102, name: "بوكس كتكوت مضغوط 🐥", price: 450, img: "box2.jpg", details: "هاند بلندر + قالب ثلج + مج أيس كوفي طباعة كتكوت" },
+            { id: 103, name: "بوكس الأيس كوفي (1)", price: 800, img: "box3.jpg", details: "بوتيل حراري 500 مل + مج أيس فيونكات + هاند بلندر + قالب ثلج + مج شي إن" },
+            { id: 104, name: "بوكس الأيس كوفي (2)", price: 675, img: "box4.jpg", details: "مج أيس كوفي ورد + بوتيل حراري 500 مل + هاند بلندر + مج شي إن" },
+            { id: 105, name: "بوكس بيجامة 💗", price: 950, img: "box5.jpg", details: "بادي سبلاش + لوشن + برفيوم ميني + مج أيس كوفي + شيت ماسك + بيجامة بينك + قالب ثلج" },
+            { id: 106, name: "بوكس الأيس كوفي (3)", price: 750, img: "box6.jpg", details: "مج أيس كوفي كبير مضلع + بوتيل حراري + هاند بلندر + قالب ثلج" },
+            { id: 107, name: "بوكس الأيس كوفي (4)", price: 700, img: "box7.jpg", details: "مج أيس كوفي فيونكات + بوتيل 500مل + مج شي إن + هاند بلندر" },
+            { id: 108, name: "بوكس الأيس كوفي (5)", price: 550, img: "box8.jpg", details: "مج أيس كوفي وسط + قالب ثلج + هاند بلندر + توك" },
+            { id: 109, name: "بوكس الأيس كوفي التحفة 💗", price: 850, img: "box9.jpg", details: "بوتيل حراري + مج أيس كوفي كبير + مج شي إن + هاند بلندر + شيت ماسك" },
+            { id: 110, name: "بوكس الايس كوفي", price: 450, img: "box10.jpg", details: "باكت شاليموه فراشه، مج ايس كوفي بيد، هاند بلندر بينك" },
+            { id: 111, name: "بوكس الايس كوفي", price: 650, img: "box11.jpg", details: "بوتيل حرارى كريز 500م، مج شي ان، مج ايس كوفي فراشه، سلسله استانلس" },
+            { id: 112, name: "بوكس الايس كوفي", price: 650, img: "box12.jpg", details: "مج ايس كوفي كريز، بوتيل حرارى كريز، مج ديجتال حرارى، سلسله استانلس" },
+            { id: 113, name: "بوكس كوتى", price: 900, img: "box13.jpg", details: "محفظه بناتى، مج ايس استيتش، دبدوب استيش، بلوره بتنور استيتش، نوت بوك، مداليا مضيئه، 3شراب، توك" },
+            { id: 114, name: "بوكس الصحاب", price: 950, img: "box14.jpg", details: "2 هاند بلندر بينك، 2 مج ايس كوفي ورد بينك، 2 مج شي ان كريز" },
+            { id: 115, name: "بوكس الايس كوفي", price: 950, img: "box15.jpg", details: "هاند بلندر بينك، مج ايس كوفي فيونكات، 2 برفيوم مينى، بوتيل حرارى فيونكات، مج شي ان كريز، كوبايه فيونكات" },
+            { id: 116, name: "بوكس الايس كوفي", price: 750, img: "box16.jpg", details: "هاند بلندر بينك، بوتيل حرارى، كوبايه فيونكات، مج شي ان كريز، مج قلوب" },
+            { id: 117, name: "بوكس الصحاب", price: 950, img: "box17.jpg", details: "2 بوتيل بلاك، 2 مج ايس كوفي فيونكات، هاند بلندر، مج شي ان قلوب" },
+            { id: 118, name: "بوكس الفراوله", price: 500, img: "box18.jpg", details: "مج ايس كوفي فراوله، بدى اسبلاش فراوله، شراب فراوله، توكه كلبس ورده، توكه ستان" },
+            { id: 119, name: "بوكس الغزاله", price: 550, img: "box19.jpg", details: "هاند بلندر ابيض، مج ايس كوفي غزاله، ازازه مينت، مج شي ان" },
+            { id: 120, name: "بوكس الايس كوفي", price: 700, img: "box20.jpg", details: "هاند بلندر، كوبايه فيونكات، شراب قلوب، مج شي ان كريز" },
+            { id: 121, name: "بوكس الايس كوفي", price: 800, img: "box21.jpg", details: "مج شي ان كريز، بوتيل حرارى كريز، مج ايس كوفي ورد، كوبايه فيونكات، هاند بلندر بينك" },
+            { id: 122, name: "بوكس الايس كوفي", price: 700, img: "box22.jpg", details: "2 مج ايس كوفي فراشه، هاند بلندر بينك، قالب تلج بينك، مج شي ان قلوب" },
+            { id: 123, name: "بوكس الايس كوفي", price: 500, img: "box23.jpg", details: "هاند بلندر بينك، شيت ماسك للعيون، مج ايس كوفي ورد، مج شي ان ورد" },
+            { id: 124, name: "بوكس الايس كوفي", price: 950, img: "box24.jpg", details: "هاند بلندر بينك، مج ايس كوفي حجم كبير فيونكه بينك، كوبايه فيونكات، مج شي ان ورد، بوتيل حرارى دبدوب 500م، لوشن فراوله، مداليا كريز" },
+            { id: 125, name: "بوكس الايس كوفي", price: 700, img: "box25.jpg", details: "مج ايس كوفي فراشه، بوتيل حرارى دبدوب، مج شي ان كريز، سلسله استانلس" },
+            { id: 126, name: "بوكس الغزاله", price: 550, img: "box26.jpg", details: "هاند بلندر بينك، ازازه، مج ايس كوفي غزاله، مج شي ان ورد" },
+            { id: 127, name: "بوكس الايس كوفي", price: 450, img: "box27.jpg", details: "مج ايس كوفي حجم كبير فيونكه، باكت شاليموه فراشه، قالب تلج" },
+            { id: 128, name: "بوكس الايس كوفي", price: 500, img: "box28.jpg", details: "هاند بلندر بينك، مج ايس كوفي فيونكات، مج شي ان فيونكات، قالب تلج بينك" },
+            { id: 129, name: "بوكس العثوله", price: 450, img: "box29.jpg", details: "2 سلسله استانلس، مج شي ان كريز، شراب قلوب" },
+            { id: 130, name: "بوكس الايس كوفي", price: 500, img: "box30.jpg", details: "هاند بلندر بينك، مج ايس كوفي ورد، مج شي ان ورد" },
+            { id: 131, name: "بوكس للكتكوته", price: 850, img: "box31.jpg", details: "هاند بلندر بينك، بوتيل حرارى فيونكات، مج ايس كوفي فيونكات، دبدوب استيش بينك جراب" },
+            { id: 132, name: "بوكس المجات", price: 900, img: "box32.jpg", details: "مج شي ان قلوب، مج شي ان كريز، مج شي ان كريز، مج شي ان كريز بينك، بوتيل حرارى فيونكات، مج ايس كوفي فيونكه" },
+            { id: 133, name: "بوكس للبيست", price: 750, img: "box33.jpg", details: "بدي اسبلاش، مرطب كير اند مور فراوله، اسكراب للجسم، شراب فراوله، مج ايس كوفي ورد، شيت ماسك، مج شي ان فراوله، سلسله" },
+            { id: 134, name: "بوكس الايس كوفي", price: 600, img: "box34.jpg", details: "هاند بلندر بينك، باكت شاليموه ساده، مج ايس كوفي فيونكه وسط، 2 مج ايس كوفي ساده، قالب تلج بينك" },
+            { id: 135, name: "بوكس المجات", price: 800, img: "box35.jpg", details: "مج شي ان ورد احمر، مج شي ان قلوب، مج شي ان ورد بينك، مج شي ان قلوب بينك، مج ايس كوفي فيونكات، مج ايس كوفي ورد" },
+            { id: 136, name: "بوكس الايس كوفي", price: 950, img: "box36.jpg", details: "هاند بلندر بينك، مج ايس كوفي فيونكات، 5 برفيوم مينى، مج شي ان كريز، كوبايه فيونكه" },
+            { id: 137, name: "بوكس الصحاب", price: 950, img: "box37.jpg", details: "2 هاند بلندر بينك، 2 مج ايس كوفي، 2 مج شي ان كريز" },
+            { id: 138, name: "بوكس الصحاب", price: 950, img: "box38.jpg", details: "2 هاند بلندر بينك، 2 مج ايس كوفي، 2 مج شي ان كريز" },
+            { id: 139, name: "بوكس الايس كوفي", price: 870, img: "box39.jpg", details: "هاند بلندر بينك، مج ايس كوفي، كوبايه فيونكه، بوتيل حرارى، مج شي ان كريز" },
+            { id: 140, name: "بوكس الايس كوفي", price: 550, img: "box40.jpg", details: "مج ايس كوفي مضلع، قالب تلج بينك، كوبايه فيونكه بينط، وايبس، روج Kiko" },
+            { id: 141, name: "بوكس الصحاب", price: 1000, img: "box41.jpg", details: "2 هاند بلندر بينك، 2 مج ايس كوفي ورد، 2 كوبايه فيونكه، 2 قالب تلج بينك" },
+            { id: 142, name: "بوكس بيجامه الغزاله", price: 800, img: "box42.jpg", details: "بيجامه غزاله، مج ايس كوفي وسط، مج شي ان فيونكه، شوكلت توفي" },
+            { id: 143, name: "بوكس الصحاب", price: 1000, img: "box43.jpg", details: "2 بوتيل حرارى بلاك، 2 مج ايس كوفي ورد، 2 مج شي ان كريز" },
+            { id: 144, name: "بوكس الايس كوفي", price: 950, img: "box44.jpg", details: "بوتيل، مج ايس كوفي فيونكه كبير، هاند بلندر بينك، كوبايه فيونكه، قالب تلج بينك، لوشن كير اند مور، شراب" },
+            { id: 145, name: "بوكس الايس كوفي", price: 800, img: "box45.jpg", details: "هاند بلندر بينك، مج ايس كوفي فيونكه كبير، مج ايس كوفي كريز، بدى اسبلاش، اسكراب السكر للجسم، باكت شاليموه ساده، شيت ماسك" },
+            { id: 146, name: "بوكس الايس كوفي", price: 650, img: "box46.jpg", details: "هاند بلندر بينك، مج ايس كوفي مربع، مج شي ان كريز، 2 روج ليب جلاس" },
+            { id: 147, name: "بوكس تهادو", price: 800, img: "box47.jpg", details: "بوكيه شوكلت، مروحه يد، بدى اسبلاش ايفا، توكه كلبس ورده، توكه ستان، محفظة بناتى، شيت ماسك، سلسله استانلس" },
+            { id: 148, name: "بوكس الدلوعه", price: 950, img: "box48.jpg", details: "عروسه كوتى، مج ايس كوفي فراوله، مج شي ان، ازازه كريز، مج ايس كوفي كريز متوسط" },
+            { id: 149, name: "بوكس استيتش", price: 650, img: "box49.jpg", details: "مروحه يد، مج ايس كوفي مربع، ازازه غزاله، مج بورسلين استيتش، توكه كلبس، وايبس" },
+            { id: 150, name: "بوكس الايس كوفي", price: 850, img: "box50.jpg", details: "بوتيل حرارى فيونكات، مج ايس كوفي، مج فيونكه، مج شي ان كريز، هاند بلندر بينك" },
+            { id: 151, name: "بوكس الايس كوفي", price: 700, img: "box51.jpg", details: "2 مج ايس كوفي ساده، هاند بلندر بلاك، مج ايس كوفي وسط، قالب تلج بينك، باكت شاليموه استانلس، ليب بالم كورى" },
+            { id: 152, name: "بوكس الايس كوفي", price: 950, img: "box52.jpg", details: "هاند بلندر بينك، كوبايه فيونكه، 3 مج ايس كوفي، بوتيل حرارى ورد، مج شي ان كريز" },
+            { id: 153, name: "بوكس الايس كوفي", price: 800, img: "box53.jpg", details: "هاند بلندر بينك، مج ايس كوفي فيونكه كبير، 2 مج شي ان، كوبايه فيونكه" },
+            { id: 154, name: "بوكس الفراوله", price: 525, img: "box54.jpg", details: "مج ايس كوفي فراوله، قالب تلج بينك، بدى اسبلاش فراوله، شراب فراوله، توكه كلبس، توكه ستان، وايبس" },
+            { id: 155, name: "بوكس الايس كوفي", price: 650, img: "box55.jpg", details: "بوتيل فيونكات رصاصى، باكت شاليموه فراشه، مج ايس كوفي ورد" },
+            { id: 156, name: "بوكس الايس كوفي", price: 700, img: "box56.jpg", details: "بوتيل حرارى فيونكات، مج ايس كوفي فيونكات، هاند بلندر قالب، سلسله استانلس، مج شي ان فيونكه" },
+            { id: 157, name: "بوكس الايس كوفي", price: 950, img: "box57.jpg", details: "هاند بلندر ابيض، 2 برفيوم، مج ايس كوفي فيونكات، بوتيل كريز، مج ايس كوفي وسط، مج شي ان كريز" },
+            { id: 158, name: "بوكس الماجات", price: 800, img: "box58.jpg", details: "2 كوبايه استيتش، مج ايس كوفي فيونكه كبير، مج شي ان كريز، شاور" },
+            { id: 159, name: "بوكس الايس كوفي", price: 500, img: "box59.jpg", details: "هاند بلندر بينك، مج ايس كوفي فراشه، مج شي ان قلوب" },
+            { id: 160, name: "بوكس الايس كوفي", price: 950, img: "box60.jpg", details: "بوتيل حرارى، مج ايس كوفي فيونكات، مروحه يد، هاند بلندر ابيض، باكت شاليموه ساده، قالب تلج" },
+            { id: 161, name: "بوكس للكوتى", price: 1000, img: "box61.jpg", details: "هاند بلندر بينك، مج ايس كوفي مربع فيونكات بينك، بدى اسبلاش، دبدوب الاخطبوط، بلاشر سأل، اسكراب السكر للجسم، مج شي ان، 3شيت ماسك، فرشه ميكاب، توكه كلبس" },
+            { id: 162, name: "بوكس الايس كوفي", price: 750, img: "box62.jpg", details: "هاند بلندر بينك، مج ايس كوفي وسط، قالب تلج بينك، نسكافيه بلاك، صوص كراميل، مج شي ان" },
+            { id: 163, name: "بوكس العروسه", price: 2700, img: "box63.jpg", details: "2 هاند بلندر بيك، بوتيل حرارى فيونكات بلاك، بوتيل حرارى كريز، بوتيل حرارى دبدوب، مج شي ان بالطبق غيوم، مج شي ان بالطبق قلوب، مج شي ان كريز، مج شي ان ورد، مج شي ان فيونكات بينك، مج شي ان كريز احمر، مج شي ان ورد، قالب تلج بينك" },
+            { id: 164, name: "بوكس الايس كوفي", price: 750, img: "box64.jpg", details: "بوتيل حرارى ورد، مج ايس كوفي فيونكات، هاند بلندر بينك، مج شي ان قلوب بينك، قالب تلج بينك" },
+            { id: 165, name: "بوكس الايس كوفي", price: 900, img: "box65.jpg", details: "هاند بلندر بينك، بوتيل حرارى فيونكه، مج ايس كوفي فيونكات، قالب تلج بينك، مداليا كريز بينك، مج شي ان قلوب، شراب" },
+            { id: 166, name: "بوكس الايس كوفي", price: 600, img: "box66.jpg", details: "هاند بلندر بينك، قالب تلج بينك، مج ايس كوفي فيونكه وسط" },
+            { id: 167, name: "بوكس للكوتى", price: 650, img: "box67.jpg", details: "تاتو كريز، قالب تلج بينك، مج ايس بنوته، ضوافر بنوته، باكت شاليموه ساده" },
+            { id: 168, name: "بوكس الايس كوفي", price: 850, img: "box68.jpg", details: "هاند بلندر بينك، مج ايس كوفي فيونكات، بوتيل حرارى ورد، ازازه كريز، قالب تلج بينك، مج شي ان قلوب" },
+            { id: 169, name: "بوكس الايس كوفي", price: 650, img: "box69.jpg", details: "بوتيل حرارى بنوته 500م، بوتيل حرارى ورد 500م، مج ايس كوفي فراوله" },
+            { id: 170, name: "بوكس الكوتى", price: 950, img: "box70.jpg", details: "بوكيه شوكلت بينك، مروحه يد بينك، مج ايس كوفي، توك، نوت بوك، محفظة بناتى، مج شي ان" },
+            { id: 171, name: "بوكس للكوتى", price: 850, img: "box71.jpg", details: "دبدوب استيش بينك، مج ايس كوفي استيش، مداليا مضيئه استيش، توك، بلوره مضيئه وبتغنى، نوت بوك، كوبايه فيونكه" }
+        ];
+
+        let cart = [];
+        let tempQty = {};
+
+        function renderItems(list, elementId) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = "";
+            if (list.length === 0) {
+                container.innerHTML = `<div class="no-results">لا توجد نتائج مطابقة للبحث</div>`;
+                return;
+            }
+            list.forEach(item => {
+                if(!tempQty[item.id]) tempQty[item.id] = 1;
+                container.innerHTML += `
+                    <div class="card">
+                        <div>
+                            <img src="${item.img}" onerror="this.src='https://via.placeholder.com/250?text=Brand+Vanilla'">
+                            <h3 style="margin:10px 0 5px 0;">${item.name}</h3>
+                            ${item.details ? `<p style="color:#666; font-size:13px; margin:8px 0; line-height:1.4;">${item.details}</p>` : ''}
+                        </div>
+                        <div>
+                            <p style="font-weight:bold; color:var(--btn-color); font-size:18px; margin:10px 0;">${item.price} ج.م</p>
+                            <div class="controls">
+                                <button onclick="changeQty(${item.id}, -1)">-</button>
+                                <span id="qty-${item.id}">${tempQty[item.id]}</span>
+                                <button onclick="changeQty(${item.id}, 1)">+</button>
+                            </div>
+                            <button class="add-cart" onclick="addToCart(${item.id})">إضافة للسلة</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function changeQty(id, val) {
+            if(!tempQty[id]) tempQty[id] = 1;
+            tempQty[id] = Math.max(1, tempQty[id] + val);
+            const qtyElem = document.getElementById(`qty-${id}`);
+            if(qtyElem) qtyElem.innerText = tempQty[id];
+        }
+
+        function addToCart(id) {
+            const qty = tempQty[id] || 1;
+            const allItems = [...products, ...boxes];
+            const product = allItems.find(p => p.id === id);
+            
+            const existingIndex = cart.findIndex(c => c.id === id);
+            if (existingIndex > -1) {
+                cart[existingIndex].quantity += qty;
+            } else {
+                cart.push({...product, quantity: qty});
+            }
+            
+            updateCartUI();
+            alert("تمت إضافة " + product.name + " (عدد " + qty + ") للسلة!");
+            tempQty[id] = 1;
+            const qtyElem = document.getElementById(`qty-${id}`);
+            if(qtyElem) qtyElem.innerText = 1;
+        }
+
+        function filterItems() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const filteredProducts = products.filter(p => p.name.toLowerCase().includes(query));
+            const filteredBoxes = boxes.filter(b => b.name.toLowerCase().includes(query) || (b.details && b.details.toLowerCase().includes(query)));
+            renderItems(filteredProducts, 'product-list');
+            renderItems(filteredBoxes, 'box-list');
+        }
+
+        function updateCartUI() {
+            let totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count').innerText = totalCount;
+            let list = document.getElementById('cart-items');
+            list.innerHTML = "";
+            let total = 0;
+            if (cart.length === 0) {
+                list.innerHTML = "<p style='text-align:center; color:#888;'>السلة فارغة</p>";
+            } else {
+                cart.forEach((item, index) => {
+                    total += item.price * item.quantity;
+                    list.innerHTML += `
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0; border-bottom:1px solid #eee; padding-bottom:5px;">
+                            <div>
+                                <b>${item.name}</b><br>
+                                <small>${item.price} × ${item.quantity} = ${item.price * item.quantity} ج.م</small>
+                            </div>
+                            <button onclick="removeFromCart(${index})" style="background:#ff4d4d; color:white; border:none; padding:4px 8px; border-radius:4px;">حذف</button>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('total-price').innerText = total;
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            modal.style.display = (modal.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function sendToWhatsApp() {
+            if (cart.length === 0) {
+                alert("السلة فارغة، أضف منتجات أولاً!");
+                return;
+            }
+
+            // تجميع البيانات
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const city = document.getElementById('clientCity').value.trim();
+            const address = document.getElementById('clientAddress').value.trim();
+
+            if (!name || !phone || !city || !address) {
+                alert("يرجى ملء جميع بيانات الشحن والتوصيل قبل إرسال الطلب!");
+                return;
+            }
+
+            let msg = `*طلب جديد من Brand Vanilla 🍨*%0A%0A`;
+            msg += `👤 *الاسم:* ${name}%0A`;
+            msg += `📞 *رقم التواصل:* ${phone}%0A`;
+            msg += `📍 *المحافظة:* ${city}%0A`;
+            msg += `🏡 *العنوان:* ${address}%0A`;
+            msg += `%0A-------------------------------%0A`;
+            msg += `🛍️ *تفاصيل الطلب:*%0A`;
+
+            cart.forEach(item => {
+                msg += `• ${item.name} (عدد: ${item.quantity}) - السعر: ${item.price * item.quantity} ج.م%0A`;
+            });
+
+            msg += `%0A*💰 الإجمالي:* ${document.getElementById('total-price').innerText} ج.م`;
+
+            window.open(`https://wa.me/201019553426?text=${msg}`);
+        }
+
+        renderItems(products, 'product-list');
+        renderItems(boxes, 'box-list');
+    </script>
+</body>
+</html>
